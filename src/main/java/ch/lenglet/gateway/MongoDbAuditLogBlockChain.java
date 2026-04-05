@@ -55,7 +55,8 @@ public class MongoDbAuditLogBlockChain implements AuditLogBlockChain {
                 ValidatorId.from(lastBlock.getString("validatorId")),
                 lastBlock.getString("validatorSignature"),
                 Hash.from(lastBlock.getString("dataHash")),
-                Hash.from(lastBlock.getString("hash"))
+                Hash.from(lastBlock.getString("hash")),
+                lastBlock.get("data", Document.class).toJson()
         ).verify(this.publicKey);
     }
 }

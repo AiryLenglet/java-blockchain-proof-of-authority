@@ -9,6 +9,7 @@ import java.security.GeneralSecurityException;
 import java.security.PublicKey;
 import java.util.Base64;
 
+import static ch.lenglet.misc.Json.normalize;
 import static ch.lenglet.misc.Validation.requireNotBlank;
 import static ch.lenglet.misc.Validation.requireNotNull;
 
@@ -20,6 +21,7 @@ public class UnverifiedBlock {
     private final String validatorSignature;
     private final Hash dataHash;
     private final Hash hash;
+    private final String data;
 
     private UnverifiedBlock(
             long timestamp,
@@ -27,7 +29,8 @@ public class UnverifiedBlock {
             ValidatorId validatorId,
             String validatorSignature,
             Hash dataHash,
-            Hash hash
+            Hash hash,
+            String data
     ) {
         this.timestamp = timestamp;
         this.previousHash = requireNotNull(previousHash);
@@ -35,6 +38,7 @@ public class UnverifiedBlock {
         this.validatorSignature = requireNotBlank(validatorSignature);
         this.dataHash = requireNotNull(dataHash);
         this.hash = requireNotNull(hash);
+        this.data = requireNotBlank(data);
     }
 
     public static UnverifiedBlock from(
@@ -43,7 +47,8 @@ public class UnverifiedBlock {
             ValidatorId validatorId,
             String validatorSignature,
             Hash dataHash,
-            Hash hash
+            Hash hash,
+            String data
     ) {
         return new UnverifiedBlock(
                 timestamp,
@@ -51,11 +56,16 @@ public class UnverifiedBlock {
                 validatorId,
                 validatorSignature,
                 dataHash,
-                hash
+                hash,
+                data
         );
     }
 
     public VerifiedBlock verify(PublicKey publicKey) {
+        final var dataHash = Hash.from(MessageDigests.sha256(normalize(data)));
+        if(!dataHash.equals(this.dataHash)) {
+            throw new RuntimeException("Data hash is not matching");
+        }
         final var hash = Hash.from(MessageDigests.sha256(this.timestamp + this.previousHash.getValue() + validatorId.getValue() + this.dataHash.getValue()));
         if (!hash.equals(this.hash)) {
             throw new RuntimeException("Hash not matching");

@@ -7,6 +7,8 @@ import ch.lenglet.misc.MessageDigests;
 import java.security.PrivateKey;
 import java.time.Clock;
 
+import static ch.lenglet.misc.Json.normalize;
+
 public class BlockHeader {
 
     public static SignedBlock createGenesisBlock(Clock clock, PrivateKey privateKey, ValidatorId validatorId) {
@@ -46,7 +48,7 @@ public class BlockHeader {
                 this.timestamp,
                 this.validatorId,
                 this.previousHash,
-                Hash.from(MessageDigests.sha256(data)),
+                Hash.from(MessageDigests.sha256(normalize(data))),
                 data
         );
     }
