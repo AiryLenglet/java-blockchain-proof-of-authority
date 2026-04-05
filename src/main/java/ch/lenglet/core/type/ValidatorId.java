@@ -14,6 +14,11 @@ public class ValidatorId {
         return new ValidatorId(value);
     }
 
+    @Override
+    public String toString() {
+        return "ValidatorId[" + this.value + "]";
+    }
+
     public String getValue() {
         return this.value;
     }

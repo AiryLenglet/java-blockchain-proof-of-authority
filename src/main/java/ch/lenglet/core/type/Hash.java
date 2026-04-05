@@ -20,6 +20,11 @@ public class Hash {
         return this.value;
     }
 
+    @Override
+    public String toString() {
+        return "Hash[" + this.value + "]";
+    }
+
     public byte[] getUTF_8Bytes() {
         return Bytes.getUTF_8_Bytes(this.value);
     }
