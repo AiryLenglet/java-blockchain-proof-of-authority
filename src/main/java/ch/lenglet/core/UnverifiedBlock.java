@@ -1,0 +1,76 @@
+package ch.lenglet.core;
+
+import ch.lenglet.core.type.Hash;
+import ch.lenglet.core.type.ValidatorId;
+import ch.lenglet.misc.MessageDigests;
+import ch.lenglet.misc.Signatures;
+
+import java.security.GeneralSecurityException;
+import java.security.PublicKey;
+import java.util.Base64;
+
+import static ch.lenglet.misc.Validation.requireNotBlank;
+import static ch.lenglet.misc.Validation.requireNotNull;
+
+public class UnverifiedBlock {
+
+    private final long timestamp;
+    private final Hash previousHash;
+    private final ValidatorId validatorId;
+    private final String validatorSignature;
+    private final Hash dataHash;
+    private final Hash hash;
+
+    private UnverifiedBlock(
+            long timestamp,
+            Hash previousHash,
+            ValidatorId validatorId,
+            String validatorSignature,
+            Hash dataHash,
+            Hash hash
+    ) {
+        this.timestamp = timestamp;
+        this.previousHash = requireNotNull(previousHash);
+        this.validatorId = requireNotNull(validatorId);
+        this.validatorSignature = requireNotBlank(validatorSignature);
+        this.dataHash = requireNotNull(dataHash);
+        this.hash = requireNotNull(hash);
+    }
+
+    public static UnverifiedBlock from(
+            long timestamp,
+            Hash previousHash,
+            ValidatorId validatorId,
+            String validatorSignature,
+            Hash dataHash,
+            Hash hash
+    ) {
+        return new UnverifiedBlock(
+                timestamp,
+                previousHash,
+                validatorId,
+                validatorSignature,
+                dataHash,
+                hash
+        );
+    }
+
+    public VerifiedBlock verify(PublicKey publicKey) {
+        final var hash = Hash.from(MessageDigests.sha256(this.timestamp + this.previousHash.getValue() + validatorId.getValue() + this.dataHash.getValue()));
+        if (!hash.equals(this.hash)) {
+            throw new RuntimeException("Hash not matching");
+        }
+
+        try {
+            final var signatureToVerify = Signatures.createSHA256withRSASignature();
+            signatureToVerify.initVerify(publicKey);
+            signatureToVerify.update(hash.getUTF_8Bytes());
+            if (!signatureToVerify.verify(Base64.getDecoder().decode(this.validatorSignature))) {
+                throw new IllegalStateException("Signature not matching block");
+            }
+        } catch (GeneralSecurityException e) {
+            throw new RuntimeException("Exception occurred verifying block", e);
+        }
+        return new VerifiedBlock(hash);
+    }
+}

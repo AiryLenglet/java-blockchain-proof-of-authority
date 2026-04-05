@@ -8,4 +8,11 @@ public class Validation {
         }
         return value;
     }
+
+    public static <T> T requireNotNull(T value) {
+        if (value == null) {
+            throw new IllegalArgumentException();
+        }
+        return value;
+    }
 }

@@ -28,4 +28,14 @@ public class Hash {
     public byte[] getUTF_8Bytes() {
         return Bytes.getUTF_8_Bytes(this.value);
     }
+
+    @Override
+    public int hashCode() {
+        return this.value.hashCode();
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof Hash hash && hash.value.equals(this.value);
+    }
 }

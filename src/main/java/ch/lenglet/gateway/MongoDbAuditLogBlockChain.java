@@ -1,20 +1,27 @@
 package ch.lenglet.gateway;
 
 import ch.lenglet.core.SignedBlock;
+import ch.lenglet.core.UnverifiedBlock;
 import ch.lenglet.core.VerifiedBlock;
 import ch.lenglet.core.type.Hash;
+import ch.lenglet.core.type.ValidatorId;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Sorts;
 import org.bson.Document;
 
+import java.security.PublicKey;
+
 public class MongoDbAuditLogBlockChain implements AuditLogBlockChain {
 
     private final MongoDatabase mongoDatabase;
+    private final PublicKey publicKey;
 
     public MongoDbAuditLogBlockChain(
-            MongoDatabase mongoDatabase
+            MongoDatabase mongoDatabase,
+            PublicKey publicKey
     ) {
         this.mongoDatabase = mongoDatabase;
+        this.publicKey = publicKey;
     }
 
     @Override
@@ -42,6 +49,13 @@ public class MongoDbAuditLogBlockChain implements AuditLogBlockChain {
         if (lastBlock == null) {
             throw new RuntimeException("Blockchain is empty");
         }
-        return new VerifiedBlock(Hash.from(lastBlock.getString("hash")));
+        return UnverifiedBlock.from(
+                lastBlock.getLong("timestamp"),
+                Hash.from(lastBlock.getString("previousHash")),
+                ValidatorId.from(lastBlock.getString("validatorId")),
+                lastBlock.getString("validatorSignature"),
+                Hash.from(lastBlock.getString("dataHash")),
+                Hash.from(lastBlock.getString("hash"))
+        ).verify(this.publicKey);
     }
 }
