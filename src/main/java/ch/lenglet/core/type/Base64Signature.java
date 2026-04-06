@@ -40,7 +40,7 @@ public class Base64Signature {
     public byte[] getBytes() {
         return Base64.getDecoder().decode(this.value);
     }
-    
+
     public boolean verify(Hash hashToVerify, PublicKey publicKey) {
         try {
             final var signatureToVerify = Signatures.createSHA256withRSASignature();

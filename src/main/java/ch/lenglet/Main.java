@@ -1,5 +1,7 @@
 package ch.lenglet;
 
+import ch.lenglet.core.BlockFactory;
+import ch.lenglet.core.Sha256MessageDigest;
 import ch.lenglet.core.type.ValidatorId;
 import ch.lenglet.gateway.MongoDbAuditLogBlockChain;
 import ch.lenglet.misc.Keys;
@@ -21,11 +23,11 @@ public class Main {
 
         final var blockchain = new MongoDbAuditLogBlockChain(mongoDatabase, publicKey);
 
+        final var blockFactory = new BlockFactory(new Sha256MessageDigest(), clock, validatorId);
         final var produceBlockService = new ProduceBlockService(
                 blockchain,
-                clock,
-                privateKey,
-                validatorId
+                blockFactory,
+                privateKey
         );
 
         produceBlockService.execute();
