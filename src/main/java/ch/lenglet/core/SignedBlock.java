@@ -1,5 +1,6 @@
 package ch.lenglet.core;
 
+import ch.lenglet.core.type.Base64Signature;
 import ch.lenglet.core.type.Hash;
 import ch.lenglet.core.type.ValidatorId;
 
@@ -10,6 +11,6 @@ public record SignedBlock(
         String data,
         Hash hash,
         ValidatorId validatorId,
-        String validatorSignature
+        Base64Signature validatorSignature
 ) {
 }

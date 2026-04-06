@@ -3,6 +3,7 @@ package ch.lenglet.gateway;
 import ch.lenglet.core.SignedBlock;
 import ch.lenglet.core.UnverifiedBlock;
 import ch.lenglet.core.VerifiedBlock;
+import ch.lenglet.core.type.Base64Signature;
 import ch.lenglet.core.type.Hash;
 import ch.lenglet.core.type.ValidatorId;
 import com.mongodb.client.MongoDatabase;
@@ -33,7 +34,7 @@ public class MongoDbAuditLogBlockChain implements AuditLogBlockChain {
                 .append("data", Document.parse(block.data()))
                 .append("hash", block.hash().getValue())
                 .append("validatorId", block.validatorId().getValue())
-                .append("validatorSignature", block.validatorSignature());
+                .append("validatorSignature", block.validatorSignature().getValue());
 
         this.mongoDatabase.getCollection("auditLogBlocks")
                 .insertOne(document);
@@ -53,7 +54,7 @@ public class MongoDbAuditLogBlockChain implements AuditLogBlockChain {
                 lastBlock.getLong("timestamp"),
                 Hash.from(lastBlock.getString("previousHash")),
                 ValidatorId.from(lastBlock.getString("validatorId")),
-                lastBlock.getString("validatorSignature"),
+                Base64Signature.from(lastBlock.getString("validatorSignature")),
                 Hash.from(lastBlock.getString("dataHash")),
                 Hash.from(lastBlock.getString("hash")),
                 lastBlock.get("data", Document.class).toJson()

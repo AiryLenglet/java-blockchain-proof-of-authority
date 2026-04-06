@@ -1,13 +1,13 @@
 package ch.lenglet.core;
 
 import ch.lenglet.core.type.Hash;
+import ch.lenglet.core.type.Base64Signature;
 import ch.lenglet.core.type.ValidatorId;
 import ch.lenglet.misc.MessageDigests;
 import ch.lenglet.misc.Signatures;
 
 import java.security.GeneralSecurityException;
 import java.security.PublicKey;
-import java.util.Base64;
 
 import static ch.lenglet.misc.Json.normalize;
 import static ch.lenglet.misc.Validation.requireNotBlank;
@@ -18,7 +18,7 @@ public class UnverifiedBlock {
     private final long timestamp;
     private final Hash previousHash;
     private final ValidatorId validatorId;
-    private final String validatorSignature;
+    private final Base64Signature validatorSignature;
     private final Hash dataHash;
     private final Hash hash;
     private final String data;
@@ -27,7 +27,7 @@ public class UnverifiedBlock {
             long timestamp,
             Hash previousHash,
             ValidatorId validatorId,
-            String validatorSignature,
+            Base64Signature validatorSignature,
             Hash dataHash,
             Hash hash,
             String data
@@ -35,7 +35,7 @@ public class UnverifiedBlock {
         this.timestamp = timestamp;
         this.previousHash = requireNotNull(previousHash);
         this.validatorId = requireNotNull(validatorId);
-        this.validatorSignature = requireNotBlank(validatorSignature);
+        this.validatorSignature = requireNotNull(validatorSignature);
         this.dataHash = requireNotNull(dataHash);
         this.hash = requireNotNull(hash);
         this.data = requireNotBlank(data);
@@ -45,7 +45,7 @@ public class UnverifiedBlock {
             long timestamp,
             Hash previousHash,
             ValidatorId validatorId,
-            String validatorSignature,
+            Base64Signature validatorSignature,
             Hash dataHash,
             Hash hash,
             String data
@@ -75,7 +75,7 @@ public class UnverifiedBlock {
             final var signatureToVerify = Signatures.createSHA256withRSASignature();
             signatureToVerify.initVerify(publicKey);
             signatureToVerify.update(hash.getUTF_8Bytes());
-            if (!signatureToVerify.verify(Base64.getDecoder().decode(this.validatorSignature))) {
+            if (!signatureToVerify.verify(this.validatorSignature.getBytes())) {
                 throw new IllegalStateException("Signature not matching block");
             }
         } catch (GeneralSecurityException e) {
