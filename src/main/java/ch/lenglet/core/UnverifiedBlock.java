@@ -4,9 +4,7 @@ import ch.lenglet.core.type.Hash;
 import ch.lenglet.core.type.Base64Signature;
 import ch.lenglet.core.type.ValidatorId;
 import ch.lenglet.misc.MessageDigests;
-import ch.lenglet.misc.Signatures;
 
-import java.security.GeneralSecurityException;
 import java.security.PublicKey;
 
 import static ch.lenglet.misc.Json.normalize;
@@ -71,16 +69,10 @@ public class UnverifiedBlock {
             throw new RuntimeException("Hash not matching");
         }
 
-        try {
-            final var signatureToVerify = Signatures.createSHA256withRSASignature();
-            signatureToVerify.initVerify(publicKey);
-            signatureToVerify.update(hash.getUTF_8Bytes());
-            if (!signatureToVerify.verify(this.validatorSignature.getBytes())) {
-                throw new IllegalStateException("Signature not matching block");
-            }
-        } catch (GeneralSecurityException e) {
-            throw new RuntimeException("Exception occurred verifying block", e);
+        if (!this.validatorSignature.verify(hash, publicKey)) {
+            throw new IllegalStateException("Signature not matching block");
         }
+
         return new VerifiedBlock(hash);
     }
 }
